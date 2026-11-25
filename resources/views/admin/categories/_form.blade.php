@@ -1,0 +1,2 @@
+@if($errors->any())<div class="validation-box"><strong>Periksa kembali data berikut:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<div class="form-card"><div class="form-grid"><label class="full-field">Nama kategori<input name="name" value="{{ old('name',$category->name ?? '') }}" required maxlength="60" placeholder="Contoh: Kepegawaian"></label></div></div><div class="form-actions"><a href="{{ route('admin.categories.index') }}">Batal</a><button class="primary-button" type="submit">{{ $submitLabel }}</button></div>

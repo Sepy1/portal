@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration{public function up():void{Schema::table('portal_settings',function(Blueprint $table){$table->unsignedTinyInteger('title_font_size')->default(36)->after('title_text');$table->string('title_color',7)->default('#0B3B82')->after('title_font_size');$table->string('title_font_family',30)->default('Manrope')->after('title_color');});}public function down():void{Schema::table('portal_settings',fn(Blueprint $table)=>$table->dropColumn(['title_font_size','title_color','title_font_family']));}};
