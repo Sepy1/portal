@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InternalApplication;
 use App\Models\PortalSetting;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PortalController extends Controller
@@ -20,8 +21,12 @@ class PortalController extends Controller
         ]);
     }
 
-    public function show(InternalApplication $application): View
+    public function show(InternalApplication $application): View|RedirectResponse
     {
+        if (! $application->is_embeddable) {
+            return redirect()->away($application->url);
+        }
+
         return view('portal.show', compact('application'));
     }
 }

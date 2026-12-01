@@ -76,9 +76,9 @@ class ApplicationController extends Controller
 
     private function validated(Request $request): array
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:100'], 'description' => ['required', 'string', 'max:1000'], 'url' => ['required', 'url:http,https', 'max:2048'], 'category' => ['required', 'string', 'exists:application_categories,name'], 'status' => ['required', Rule::in(['Aktif', 'Pemeliharaan'])], 'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'], 'sort_order' => ['required', 'integer', 'min:0', 'max:9999'], 'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'], 'card_background' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:3072']]);
-        $data['is_embeddable'] = $request->boolean('is_embeddable');
-        unset($data['logo'],$data['card_background']);
+        $data = $request->validate(['name' => ['required', 'string', 'max:100'], 'description' => ['required', 'string', 'max:1000'], 'url' => ['required', 'url:http,https', 'max:2048'], 'category' => ['required', 'string', 'exists:application_categories,name'], 'status' => ['required', Rule::in(['Aktif', 'Pemeliharaan'])], 'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'], 'sort_order' => ['required', 'integer', 'min:0', 'max:9999'], 'launch_mode' => ['required', Rule::in(['iframe', 'new_tab'])], 'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'], 'card_background' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:3072']]);
+        $data['is_embeddable'] = $data['launch_mode'] === 'iframe';
+        unset($data['launch_mode'], $data['logo'], $data['card_background']);
 
         return $data;
     }
@@ -92,6 +92,6 @@ class ApplicationController extends Controller
             $slug = $base.'-'.$number++;
         }
 
-return $slug;
+        return $slug;
     }
 }

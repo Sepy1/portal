@@ -15,7 +15,7 @@ class ApplicationCategoryManagementTest extends TestCase
     public function test_category_management_requires_admin_login(): void
     {
         $this->get(route('admin.categories.index'))
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('admin.login'));
     }
 
     public function test_authenticated_admin_can_view_category_management_page(): void
@@ -84,7 +84,10 @@ class ApplicationCategoryManagementTest extends TestCase
             'category' => 'Sumber Daya Manusia',
         ]);
 
-        $this->get(route('portal.index'))->assertSee('Sumber Daya Manusia');
+        $this->withSession([
+            'portal_access_token' => 'encrypted-token',
+            'portal_user' => ['full_name' => 'Portal User', 'job_position' => 'Staf'],
+        ])->get(route('portal.index'))->assertSee('Sumber Daya Manusia');
     }
 
     public function test_admin_cannot_delete_a_category_used_by_an_application(): void
@@ -137,6 +140,7 @@ class ApplicationCategoryManagementTest extends TestCase
                 'status' => 'Aktif',
                 'color' => '#2563EB',
                 'sort_order' => 1,
+                'launch_mode' => 'iframe',
             ])
             ->assertSessionHasErrors(['category' => 'The selected category is invalid.']);
 

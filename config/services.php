@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'portal_sso' => [
+        'base_url' => env('PORTAL_SSO_BASE_URL', 'https://devsso.bkkjateng.co.id/api'),
+        'app' => env('PORTAL_SSO_APP', 'portal'),
+        'app_token' => env('PORTAL_SSO_APP_TOKEN'),
+        'login_type' => env('PORTAL_SSO_LOGIN_TYPE', 'prod'),
+        'verify_ssl' => filter_var(env('PORTAL_SSO_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+    ],
+
 ];

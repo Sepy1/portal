@@ -14,7 +14,22 @@ class AdminApplicationTest extends TestCase
 
     public function test_admin_pages_require_login(): void
     {
-        $this->get('/admin/applications')->assertRedirect('/admin/login');
+        $this->get('/admin/applications')->assertRedirect(route('admin.login'));
+    }
+
+    public function test_admin_login_ignores_portal_intended_url_and_redirects_to_admin_dashboard(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->withSession(['url.intended' => route('portal.index')])
+            ->post(route('admin.login.store'), [
+                'email' => $user->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect(route('admin.applications.index'))
+            ->assertSessionMissing('url.intended');
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_first_admin_can_be_created_once(): void
@@ -28,10 +43,11 @@ class AdminApplicationTest extends TestCase
     {
         $user = User::factory()->create();
         ApplicationCategory::create(['name' => 'Layanan']);
-        $this->actingAs($user)->post('/admin/applications', ['name' => 'Portal Baru', 'description' => 'Deskripsi portal baru', 'url' => 'https://example.org', 'category' => 'Layanan', 'status' => 'Aktif', 'color' => '#2563EB', 'sort_order' => 1, 'is_embeddable' => 1])->assertRedirect(route('admin.applications.index'));
+        $this->actingAs($user)->post('/admin/applications', ['name' => 'Portal Baru', 'description' => 'Deskripsi portal baru', 'url' => 'https://example.org', 'category' => 'Layanan', 'status' => 'Aktif', 'color' => '#2563EB', 'sort_order' => 1, 'launch_mode' => 'iframe'])->assertRedirect(route('admin.applications.index'));
         $app = InternalApplication::where('name', 'Portal Baru')->firstOrFail();
-        $this->actingAs($user)->put(route('admin.applications.update', $app), ['name' => 'Portal Baru 2', 'description' => 'Deskripsi baru', 'url' => 'https://example.org', 'category' => 'Layanan', 'status' => 'Aktif', 'color' => '#2563EB', 'sort_order' => 2])->assertRedirect();
-        $this->assertDatabaseHas('internal_applications', ['id' => $app->id, 'name' => 'Portal Baru 2']);
+        $this->assertTrue($app->is_embeddable);
+        $this->actingAs($user)->put(route('admin.applications.update', $app), ['name' => 'Portal Baru 2', 'description' => 'Deskripsi baru', 'url' => 'https://example.org', 'category' => 'Layanan', 'status' => 'Aktif', 'color' => '#2563EB', 'sort_order' => 2, 'launch_mode' => 'new_tab'])->assertRedirect();
+        $this->assertDatabaseHas('internal_applications', ['id' => $app->id, 'name' => 'Portal Baru 2', 'is_embeddable' => false]);
         $this->actingAs($user)->delete(route('admin.applications.destroy', $app))->assertRedirect();
         $this->assertDatabaseMissing('internal_applications', ['id' => $app->id]);
     }

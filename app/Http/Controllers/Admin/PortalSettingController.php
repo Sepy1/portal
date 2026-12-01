@@ -22,6 +22,7 @@ class PortalSettingController extends Controller
         $data = $request->validate([
             'company_name' => ['required', 'string', 'max:120'],
             'company_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'login_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'cropped_banner' => ['nullable', 'string'],
             'page_background' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
             'title_image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:3072'],
@@ -29,7 +30,7 @@ class PortalSettingController extends Controller
         ]);
 
         $croppedBanner = $data['cropped_banner'] ?? null;
-        unset($data['cropped_banner'], $data['company_logo'], $data['page_background'], $data['title_image']);
+        unset($data['cropped_banner'], $data['company_logo'], $data['login_logo'], $data['page_background'], $data['title_image']);
 
         if ($croppedBanner) {
             $data['banner_background_path'] = $this->storeCroppedBanner($croppedBanner, $settings->banner_background_path);
@@ -51,6 +52,19 @@ class PortalSettingController extends Controller
         } elseif ($request->boolean('remove_company_logo') && $settings->company_logo_path) {
             Storage::disk('public')->delete($settings->company_logo_path);
             $data['company_logo_path'] = null;
+        }
+
+        if ($request->hasFile('login_logo')) {
+            $loginLogoPath = $request->file('login_logo')->store('portal-branding/login-logos', 'public');
+
+            if ($settings->login_logo_path) {
+                Storage::disk('public')->delete($settings->login_logo_path);
+            }
+
+            $data['login_logo_path'] = $loginLogoPath;
+        } elseif ($request->boolean('remove_login_logo') && $settings->login_logo_path) {
+            Storage::disk('public')->delete($settings->login_logo_path);
+            $data['login_logo_path'] = null;
         }
 
         if ($request->hasFile('page_background')) {

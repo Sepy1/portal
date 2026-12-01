@@ -14,8 +14,11 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
+        $response = $this->withSession([
+            'portal_access_token' => 'encrypted-token',
+            'portal_user' => ['full_name' => 'Portal User', 'job_position' => 'Staf'],
+        ])->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk();
     }
 }

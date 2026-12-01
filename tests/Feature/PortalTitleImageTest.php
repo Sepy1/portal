@@ -40,7 +40,10 @@ class PortalTitleImageTest extends TestCase
         $this->assertSame(520, $settings->title_image_width);
         Storage::disk('public')->assertExists($settings->title_image_path);
 
-        $this->get(route('portal.index'))
+        $this->withSession([
+            'portal_access_token' => 'encrypted-token',
+            'portal_user' => ['full_name' => 'Portal User', 'job_position' => 'Staf'],
+        ])->get(route('portal.index'))
             ->assertOk()
             ->assertSee('class="portal-title-image"', false)
             ->assertSee('--title-image-width:520px', false)
