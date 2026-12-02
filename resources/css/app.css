@@ -107,3 +107,26 @@ form:has(input[name="title_image"]){display:none}.banner-title-badge span{displa
 @media(max-width:680px){
     .modern-card-grid .app-card{grid-template-columns:54px minmax(0,1fr);column-gap:14px;padding:12px 16px 16px!important}
 }
+
+/* Mobile portal: preserve the complete banner and use a natural scrolling layout. */
+@media(max-width:900px){
+    .portal-page .banner-image-only.has-banner-image{width:calc(100% - 24px);min-height:0!important;aspect-ratio:100/11;margin:12px 12px 0;padding:0;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+}
+@media(max-width:680px){
+    body:has(.portal-page){overflow-x:hidden;overflow-y:auto}
+    .page-shell.portal-page{height:auto;min-height:100dvh;max-height:none;overflow:visible}
+    .portal-page .site-header{height:58px;padding:0 12px}
+    .portal-page .portal-brand-logo{width:min(155px,42vw);height:38px}
+    .portal-page .header-actions{gap:8px}
+    .portal-page .avatar{width:34px;height:34px}
+    .portal-page>main{display:block;min-height:0}
+    .portal-page .banner-image-only.has-banner-image{width:calc(100% - 20px);aspect-ratio:5/1;margin:10px 10px 0;border-radius:10px;background-size:cover!important;background-position:center!important}
+    .portal-page .portal-title-image{inset:0;display:grid;max-width:none;max-height:none;padding:8px 12px;transform:none}
+    .portal-page .portal-title-image img{width:auto!important;height:100%;max-width:72%;max-height:100%;object-fit:contain}
+    .portal-page .catalog{display:block;width:100%;padding:12px;margin:0}
+    .portal-page .catalog-toolbar{margin-bottom:12px}
+    .portal-page .catalog-toolbar .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible;gap:8px;padding:0}
+    .portal-page .catalog-toolbar .filter-button{width:100%;min-width:0;white-space:normal;text-align:center}
+    .portal-page .modern-card-grid{width:100%;gap:12px!important}
+    .portal-page .app-pagination{padding:14px 0 4px}
+}
