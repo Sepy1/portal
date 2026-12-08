@@ -18,7 +18,7 @@
             <input type="url" name="download_url" value="{{ old('download_url', $application->download_url) }}" placeholder="https://download.example.go.id/app.apk">
             <small>Opsional. Digunakan bila tidak ada file APK yang diunggah.</small>
         </label>
-        <label class="full-field">Catatan rilis
+        <label class="full-field">Changelog versi
             <textarea name="release_notes" maxlength="5000" rows="4" placeholder="Fitur baru, perbaikan, dan informasi pembaruan...">{{ old('release_notes', $application->release_notes) }}</textarea>
         </label>
     </div>

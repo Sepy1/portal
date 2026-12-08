@@ -38,6 +38,7 @@ class PortalController extends Controller
     {
         $applications = InternalApplication::query()
             ->where('distribution_channel', 'store')
+            ->with('versions')
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderBy('name')

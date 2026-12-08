@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ApplicationCategoryController;
 use App\Http\Controllers\Admin\ApplicationController;
+use App\Http\Controllers\Admin\ApplicationVersionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\PortalSettingController;
 use App\Http\Controllers\PortalAuthController;
@@ -24,6 +25,8 @@ Route::post('/admin/login', [AuthController::class, 'store'])->name('admin.login
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::resource('applications', ApplicationController::class)->except('show');
+    Route::post('/applications/{application}/versions/{version}/activate', [ApplicationVersionController::class, 'activate'])->name('applications.versions.activate');
+    Route::delete('/applications/{application}/versions/{version}', [ApplicationVersionController::class, 'destroy'])->name('applications.versions.destroy');
     Route::resource('categories', ApplicationCategoryController::class)->except('show');
     Route::get('/settings', [PortalSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [PortalSettingController::class, 'update'])->name('settings.update');

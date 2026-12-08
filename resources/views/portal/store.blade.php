@@ -24,7 +24,7 @@
                 @foreach($applications as $application)
                     <article class="store-card" data-store-name="{{ Str::lower($application->name.' '.$application->description) }}" data-store-category="{{ Str::slug($application->category) }}">
                         <div class="store-app-icon" style="--app-color:{{ $application->color }}">@if($application->logo_path)<img src="{{ asset(Storage::url($application->logo_path)) }}" alt="">@else @include('portal.partials.icon', ['icon' => $application->icon]) @endif</div>
-                        <div class="store-card-copy"><span>{{ $application->category }}</span><h3>{{ $application->name }}</h3><p>{{ $application->description }}</p><small>{{ $application->version ? 'Versi '.$application->version : 'Versi belum tersedia' }}@if($application->apk_size) · {{ Number::fileSize($application->apk_size) }}@endif</small>@if($application->release_notes)<details class="release-notes"><summary>Yang baru</summary><p>{{ $application->release_notes }}</p></details>@endif</div>
+                        <div class="store-card-copy"><span>{{ $application->category }}</span><h3>{{ $application->name }}</h3><p>{{ $application->description }}</p><small>{{ $application->version ? 'Versi '.$application->version : 'Versi belum tersedia' }}@if($application->apk_size) · {{ Number::fileSize($application->apk_size) }}@endif</small>@if($application->versions->isNotEmpty())<details class="release-notes"><summary>Changelog ({{ $application->versions->count() }})</summary><div class="store-changelog">@foreach($application->versions as $version)<section><strong>Versi {{ $version->version }} @if($version->is_current)<i>Aktif</i>@endif</strong><small>{{ $version->published_at?->timezone('Asia/Jakarta')->format('d M Y') }}</small><p>{{ $version->changelog ?: 'Tidak ada catatan perubahan.' }}</p></section>@endforeach</div></details>@endif</div>
                         <div class="store-card-action">
                             @if($application->status !== 'Aktif')
                                 <button type="button" disabled>Pemeliharaan</button>
@@ -38,7 +38,7 @@
                     </article>
                 @endforeach
             </div>
-            <div class="store-empty" id="store-empty" hidden><strong>Aplikasi tidak ditemukan</strong><p>Coba kata kunci atau kategori lain.</p></div>
+            <div class="store-empty" id="store-empty" @if($applications->isNotEmpty()) hidden @endif><strong>Aplikasi tidak ditemukan</strong><p>Coba kata kunci atau kategori lain.</p></div>
         </section>
     </main>
 </div>

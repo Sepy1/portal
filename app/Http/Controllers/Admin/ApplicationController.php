@@ -42,14 +42,17 @@ class ApplicationController extends Controller
         if ($request->hasFile('apk')) {
             $data = [...$data, ...$this->storeApk($request)];
         }
-        InternalApplication::create($data);
+        $application = InternalApplication::create($data);
+        if ($application->distribution_channel === 'store') {
+            $this->syncCurrentVersion($application, $request);
+        }
 
         return to_route('admin.applications.index')->with('success', 'Aplikasi berhasil ditambahkan.');
     }
 
     public function edit(InternalApplication $application): View
     {
-        return view('admin.applications.edit', ['application' => $application, 'categories' => ApplicationCategory::query()->orderBy('name')->get()]);
+        return view('admin.applications.edit', ['application' => $application->load('versions.uploader'), 'categories' => ApplicationCategory::query()->orderBy('name')->get()]);
     }
 
     public function update(Request $request, InternalApplication $application): RedirectResponse
@@ -77,9 +80,6 @@ class ApplicationController extends Controller
             $data['card_background_path'] = null;
         }
         if ($request->hasFile('apk')) {
-            if ($application->apk_path) {
-                Storage::disk('local')->delete($application->apk_path);
-            }
             $data = [...$data, ...$this->storeApk($request)];
         }
         if ($request->boolean('remove_apk') && $application->apk_path) {
@@ -89,6 +89,9 @@ class ApplicationController extends Controller
             $data['apk_size'] = null;
         }
         $application->update($data);
+        if ($application->distribution_channel === 'store') {
+            $this->syncCurrentVersion($application, $request);
+        }
 
         return to_route('admin.applications.index')->with('success', 'Aplikasi berhasil diperbarui.');
     }
@@ -101,9 +104,8 @@ class ApplicationController extends Controller
         if ($application->card_background_path) {
             Storage::disk('public')->delete($application->card_background_path);
         }
-        if ($application->apk_path) {
-            Storage::disk('local')->delete($application->apk_path);
-        }
+        $apkPaths = $application->versions()->whereNotNull('apk_path')->pluck('apk_path')->push($application->apk_path)->filter()->unique();
+        Storage::disk('local')->delete($apkPaths->all());
         $application->delete();
 
         return to_route('admin.applications.index')->with('success', 'Aplikasi berhasil dihapus.');
@@ -136,6 +138,30 @@ class ApplicationController extends Controller
             'apk_original_name' => $apk->getClientOriginalName(),
             'apk_size' => $apk->getSize(),
         ];
+    }
+
+    private function syncCurrentVersion(InternalApplication $application, Request $request): void
+    {
+        $application->versions()->where('version', '!=', $application->version)->update(['is_current' => false]);
+        $version = $application->versions()->firstOrNew(['version' => $application->version]);
+        $previousApkPath = $version->apk_path;
+        $version->fill([
+            'apk_path' => $application->apk_path,
+            'apk_original_name' => $application->apk_original_name,
+            'apk_size' => $application->apk_size,
+            'download_url' => $application->download_url,
+            'changelog' => $application->release_notes,
+            'is_current' => true,
+            'uploaded_by' => $request->user()?->id,
+        ]);
+        if (! $version->exists || $request->hasFile('apk')) {
+            $version->published_at = now();
+        }
+        $version->save();
+
+        if ($request->hasFile('apk') && $previousApkPath && $previousApkPath !== $version->apk_path && ! $application->versions()->where('apk_path', $previousApkPath)->exists()) {
+            Storage::disk('local')->delete($previousApkPath);
+        }
     }
 
     private function uniqueSlug(string $name, ?int $exceptId = null): string
