@@ -29,11 +29,12 @@
                             @if($application->status !== 'Aktif')
                                 <button type="button" disabled>Pemeliharaan</button>
                             @elseif(($application->apk_path || $application->download_url) && $application->version)
-                                <a class="store-download" href="{{ route('portal.store.download', $application) }}" data-app-key="{{ $application->slug }}" data-app-version="{{ $application->version }}">Instal</a>
+                                <a class="store-download" href="{{ route('portal.store.download', $application) }}" data-app-key="{{ $application->slug }}" data-app-version="{{ $application->version }}" data-managed-apk="{{ $application->apk_path ? '1' : '0' }}">Instal</a>
                             @else
                                 <button type="button" disabled>Belum tersedia</button>
                             @endif
                         </div>
+                        <div class="store-download-progress" hidden><div class="store-progress-track"><span></span></div><small>Menyiapkan unduhan…</small></div>
                     </article>
                 @endforeach
             </div>

@@ -23,3 +23,16 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+<IfModule mod_core.c>
+    # Allow a 200 MB APK plus multipart/form-data overhead.
+    LimitRequestBody 230686720
+</IfModule>
+
+<IfModule mod_php.c>
+    php_value upload_max_filesize 200M
+    php_value post_max_size 220M
+    php_value memory_limit 512M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
