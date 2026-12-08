@@ -12,6 +12,8 @@ Route::get('/login', [PortalAuthController::class, 'create'])->name('portal.logi
 Route::post('/login', [PortalAuthController::class, 'store'])->middleware('throttle:portal-login')->name('portal.login.store');
 Route::middleware('portal.auth')->group(function (): void {
     Route::get('/', [PortalController::class, 'index'])->name('portal.index');
+    Route::get('/bkk-app-store', [PortalController::class, 'store'])->name('portal.store');
+    Route::get('/bkk-app-store/{application:slug}/download', [PortalController::class, 'download'])->name('portal.store.download');
     Route::get('/aplikasi/{application:slug}', [PortalController::class, 'show'])->name('portal.show');
     Route::post('/logout', [PortalAuthController::class, 'destroy'])->name('portal.logout');
 });

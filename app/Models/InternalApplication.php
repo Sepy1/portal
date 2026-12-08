@@ -9,7 +9,7 @@ class InternalApplication extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'description', 'url', 'logo_path', 'card_background_path', 'category', 'icon', 'color', 'status', 'is_featured', 'is_embeddable', 'sort_order'];
+    protected $fillable = ['name', 'slug', 'distribution_channel', 'description', 'url', 'download_url', 'version', 'apk_path', 'apk_original_name', 'apk_size', 'release_notes', 'logo_path', 'card_background_path', 'category', 'icon', 'color', 'status', 'is_featured', 'is_embeddable', 'sort_order'];
 
     protected function casts(): array
     {
